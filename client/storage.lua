@@ -10,11 +10,11 @@ local StoragePoints = {
     {
         id = 'ems_main_storage',
         label = 'EMS Main Storage',
-        coords = vector3(303.07, -598.22, 43.28),
+        coords = vector3(-438.48, -295.15, 34.6),
         permission = 'storage_main',
         npc = {
             model = 's_m_m_paramedic_01',
-            coords = vector4(303.07, -598.22, 43.28, 250.0),
+            coords = vector4(-437.19, -299.24, 34.6, 113.54),
         },
         stash = {
             id = 'ems_main_storage',
@@ -26,11 +26,11 @@ local StoragePoints = {
     {
         id = 'ems_pharmacy_storage',
         label = 'Pharmacy Storage',
-        coords = vector3(304.64, -601.03, 43.28),
+        coords = vector3(-436.0, -335.0, 34.6),
         permission = 'storage_pharmacy',
         npc = {
             model = 's_f_y_scrubs_01',
-            coords = vector4(304.64, -601.03, 43.28, 250.0),
+            coords = vector4(-436.0, -335.0, 34.6, 77.0),
         },
         stash = {
             id = 'ems_pharmacy_storage',
@@ -42,11 +42,11 @@ local StoragePoints = {
     {
         id = 'ems_evidence_storage',
         label = 'Evidence Storage',
-        coords = vector3(300.15, -597.72, 43.28),
+        coords = vector3(-442.0, -305.0, 34.6),
         permission = 'storage_evidence',
         npc = {
             model = 's_m_m_paramedic_01',
-            coords = vector4(300.15, -597.72, 43.28, 90.0),
+            coords = vector4(-442.0, -305.0, 34.6, 200.0),
         },
         stash = {
             id = 'ems_evidence_storage',
@@ -116,12 +116,12 @@ end
 -- Personal Locker
 -----------------------------------------------------------
 local PersonalLocker = {
-    coords = vector3(310.12, -594.35, 43.28),
+    coords = vector3(-438.48, -295.15, 34.6),
     label = 'Personal Locker',
     permission = 'storage_personal',
     npc = {
         model = 's_f_y_scrubs_01',
-        coords = vector4(310.12, -594.35, 43.28, 180.0),
+        coords = vector4(-439.0, -296.0, 34.6, 113.54),
     },
 }
 
