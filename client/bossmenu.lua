@@ -139,7 +139,7 @@ function OpenEmployeeActions(employee)
             title = 'Promote',
             description = string.format('Current: %s → Next: %s', employee.rank_label, Ranks.GetLabel(employee.grade + 1)),
             icon = 'fa-solid fa-arrow-up',
-            disabled = employee.grade >= 9,
+            disabled = employee.grade >= Ranks.GetMaxGrade(),
             onSelect = function()
                 TriggerServerEvent('imrp_ambulancejob:server:promoteEmployee', employee.citizenid)
             end,

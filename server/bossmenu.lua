@@ -61,14 +61,14 @@ RegisterNetEvent('imrp_ambulancejob:server:hireEmployee', function(targetSrc)
     -- Add to staff table
     MySQL.insert([[
         INSERT INTO ems_staff (citizenid, name, rank, rank_label)
-        VALUES (?, ?, 0, 'Trainee EMT')
-        ON DUPLICATE KEY UPDATE is_active = 1, rank = 0, rank_label = 'Trainee EMT'
+        VALUES (?, ?, 0, 'Recruit')
+        ON DUPLICATE KEY UPDATE is_active = 1, rank = 0, rank_label = 'Recruit'
     ]], { target.PlayerData.citizenid, targetName })
 
     LogAction(boss.PlayerData.citizenid, bossName, 'hire', 'Hired ' .. targetName, target.PlayerData.citizenid)
 
-    TriggerClientEvent('ox_lib:notify', src, { title = 'IMRP EMS', description = 'Hired ' .. targetName .. ' as Trainee EMT', type = 'success' })
-    TriggerClientEvent('ox_lib:notify', targetSrc, { title = 'IMRP EMS', description = 'You have been hired as Trainee EMT!', type = 'success' })
+    TriggerClientEvent('ox_lib:notify', src, { title = 'IMRP EMS', description = 'Hired ' .. targetName .. ' as Recruit', type = 'success' })
+    TriggerClientEvent('ox_lib:notify', targetSrc, { title = 'IMRP EMS', description = 'You have been hired as EMS Recruit!', type = 'success' })
 end)
 
 -----------------------------------------------------------
@@ -108,7 +108,7 @@ RegisterNetEvent('imrp_ambulancejob:server:promoteEmployee', function(citizenid)
     local target = exports.qbx_core:GetPlayerByCitizenId(citizenid)
     if target then
         local currentGrade = target.PlayerData.job.grade.level
-        local newGrade = math.min(currentGrade + 1, 9)
+        local newGrade = math.min(currentGrade + 1, Ranks.GetMaxGrade())
 
         if newGrade >= boss.PlayerData.job.grade.level then
             TriggerClientEvent('ox_lib:notify', src, { title = 'IMRP EMS', description = 'Cannot promote to your rank or higher', type = 'error' })
@@ -130,7 +130,7 @@ RegisterNetEvent('imrp_ambulancejob:server:promoteEmployee', function(citizenid)
         -- Offline promotion
         local staffData = MySQL.single.await('SELECT rank FROM ems_staff WHERE citizenid = ?', { citizenid })
         if staffData then
-            local newGrade = math.min(staffData.rank + 1, 9)
+            local newGrade = math.min(staffData.rank + 1, Ranks.GetMaxGrade())
             MySQL.update('UPDATE ems_staff SET rank = ?, rank_label = ? WHERE citizenid = ?', {
                 newGrade, Ranks.GetLabel(newGrade), citizenid
             })

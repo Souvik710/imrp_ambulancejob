@@ -1,19 +1,19 @@
 -----------------------------------------------------------
 -- EMS Rank System
+-- Matches qbx_core ambulance job grades
 -----------------------------------------------------------
 
 Ranks = {}
 
 Ranks.List = {
     [0] = {
-        name = 'trainee_emt',
-        label = 'Trainee EMT',
-        salary = 500,
+        name = 'recruit',
+        label = 'Recruit',
+        salary = 50,
         permissions = {
             billing = false,
             mdt_access = true,
             mdt_edit = false,
-            garage_access = true,
             pharmacy_access = false,
             staff_management = false,
             boss_menu = false,
@@ -21,19 +21,16 @@ Ranks.List = {
             storage_pharmacy = false,
             storage_evidence = false,
             storage_personal = true,
-            impound = false,
-            helicopter = false,
         },
     },
     [1] = {
-        name = 'emt',
-        label = 'EMT',
-        salary = 750,
+        name = 'paramedic',
+        label = 'Paramedic',
+        salary = 75,
         permissions = {
             billing = true,
             mdt_access = true,
             mdt_edit = false,
-            garage_access = true,
             pharmacy_access = true,
             staff_management = false,
             boss_menu = false,
@@ -41,119 +38,50 @@ Ranks.List = {
             storage_pharmacy = true,
             storage_evidence = false,
             storage_personal = true,
-            impound = false,
-            helicopter = false,
         },
     },
     [2] = {
-        name = 'advanced_emt',
-        label = 'Advanced EMT',
-        salary = 1000,
+        name = 'doctor',
+        label = 'Doctor',
+        salary = 100,
         permissions = {
             billing = true,
             mdt_access = true,
             mdt_edit = true,
-            garage_access = true,
             pharmacy_access = true,
             staff_management = false,
             boss_menu = false,
             storage_main = true,
             storage_pharmacy = true,
-            storage_evidence = false,
+            storage_evidence = true,
             storage_personal = true,
-            impound = false,
-            helicopter = false,
         },
     },
     [3] = {
-        name = 'paramedic',
-        label = 'Paramedic',
-        salary = 1250,
+        name = 'surgeon',
+        label = 'Surgeon',
+        salary = 125,
         permissions = {
             billing = true,
             mdt_access = true,
             mdt_edit = true,
-            garage_access = true,
             pharmacy_access = true,
-            staff_management = false,
+            staff_management = true,
             boss_menu = false,
             storage_main = true,
             storage_pharmacy = true,
             storage_evidence = true,
             storage_personal = true,
-            impound = true,
-            helicopter = false,
         },
     },
     [4] = {
-        name = 'senior_paramedic',
-        label = 'Senior Paramedic',
-        salary = 1500,
+        name = 'chief',
+        label = 'Chief',
+        salary = 150,
         permissions = {
             billing = true,
             mdt_access = true,
             mdt_edit = true,
-            garage_access = true,
-            pharmacy_access = true,
-            staff_management = false,
-            boss_menu = false,
-            storage_main = true,
-            storage_pharmacy = true,
-            storage_evidence = true,
-            storage_personal = true,
-            impound = true,
-            helicopter = true,
-        },
-    },
-    [5] = {
-        name = 'fto',
-        label = 'Field Training Officer',
-        salary = 1750,
-        permissions = {
-            billing = true,
-            mdt_access = true,
-            mdt_edit = true,
-            garage_access = true,
-            pharmacy_access = true,
-            staff_management = false,
-            boss_menu = false,
-            storage_main = true,
-            storage_pharmacy = true,
-            storage_evidence = true,
-            storage_personal = true,
-            impound = true,
-            helicopter = true,
-        },
-    },
-    [6] = {
-        name = 'lieutenant',
-        label = 'Lieutenant',
-        salary = 2000,
-        permissions = {
-            billing = true,
-            mdt_access = true,
-            mdt_edit = true,
-            garage_access = true,
-            pharmacy_access = true,
-            staff_management = true,
-            boss_menu = false,
-            storage_main = true,
-            storage_pharmacy = true,
-            storage_evidence = true,
-            storage_personal = true,
-            impound = true,
-            helicopter = true,
-        },
-    },
-    [7] = {
-        name = 'captain',
-        label = 'Captain',
-        salary = 2500,
-        permissions = {
-            billing = true,
-            mdt_access = true,
-            mdt_edit = true,
-            garage_access = true,
             pharmacy_access = true,
             staff_management = true,
             boss_menu = true,
@@ -161,48 +89,6 @@ Ranks.List = {
             storage_pharmacy = true,
             storage_evidence = true,
             storage_personal = true,
-            impound = true,
-            helicopter = true,
-        },
-    },
-    [8] = {
-        name = 'deputy_chief',
-        label = 'Deputy Chief',
-        salary = 3000,
-        permissions = {
-            billing = true,
-            mdt_access = true,
-            mdt_edit = true,
-            garage_access = true,
-            pharmacy_access = true,
-            staff_management = true,
-            boss_menu = true,
-            storage_main = true,
-            storage_pharmacy = true,
-            storage_evidence = true,
-            storage_personal = true,
-            impound = true,
-            helicopter = true,
-        },
-    },
-    [9] = {
-        name = 'ems_chief',
-        label = 'EMS Chief',
-        salary = 4000,
-        permissions = {
-            billing = true,
-            mdt_access = true,
-            mdt_edit = true,
-            garage_access = true,
-            pharmacy_access = true,
-            staff_management = true,
-            boss_menu = true,
-            storage_main = true,
-            storage_pharmacy = true,
-            storage_evidence = true,
-            storage_personal = true,
-            impound = true,
-            helicopter = true,
         },
     },
 }
@@ -229,4 +115,15 @@ end
 function Ranks.GetLabel(grade)
     local rank = Ranks.GetByGrade(grade)
     return rank and rank.label or 'Unknown'
+end
+
+-----------------------------------------------------------
+-- Helper: Get max grade
+-----------------------------------------------------------
+function Ranks.GetMaxGrade()
+    local max = 0
+    for grade, _ in pairs(Ranks.List) do
+        if grade > max then max = grade end
+    end
+    return max
 end

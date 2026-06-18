@@ -187,12 +187,12 @@ Config.EMSBlip = {
 -----------------------------------------------------------
 Config.DutyLocations = {
     {
-        coords = vector3(311.69, -593.36, 43.28),
+        coords = vector3(-433.24, -347.18, 34.6),
         label = 'EMS Clock In/Out',
-        heading = 332.5,
+        heading = 77.17,
         npc = {
             model = 's_m_m_paramedic_01',
-            coords = vector4(311.69, -593.36, 43.28, 152.5),
+            coords = vector4(-433.11, -346.21, 34.6, 77.17),
         },
     }
 }
@@ -201,11 +201,11 @@ Config.DutyLocations = {
 -- EMS Cloakroom
 -----------------------------------------------------------
 Config.Cloakroom = {
-    coords = vector3(309.52, -596.14, 43.28),
+    coords = vector3(-440.5, -330.0, 34.6),
     label = 'EMS Locker Room',
     npc = {
         model = 's_f_y_scrubs_01',
-        coords = vector4(309.52, -596.14, 43.28, 160.0),
+        coords = vector4(-440.5, -330.0, 34.6, 200.0),
     },
     outfits = {
         ems_male_default = {
@@ -233,7 +233,7 @@ Config.Cloakroom = {
         ems_surgeon = {
             label = 'Surgeon Scrubs',
             gender = 'any',
-            minRank = 3,
+            minRank = 2,
             components = {
                 [3] = { drawable = 0, texture = 0 },
                 [4] = { drawable = 35, texture = 3 },
@@ -245,7 +245,7 @@ Config.Cloakroom = {
         ems_chief = {
             label = 'EMS Chief Uniform',
             gender = 'any',
-            minRank = 8,
+            minRank = 4,
             components = {
                 [3] = { drawable = 0, texture = 0 },
                 [4] = { drawable = 28, texture = 0 },
@@ -261,12 +261,12 @@ Config.Cloakroom = {
 -- Boss Menu Location
 -----------------------------------------------------------
 Config.BossMenu = {
-    coords = vector3(307.21, -599.72, 43.28),
+    coords = vector3(-447.0, -325.0, 34.6),
     label = 'EMS Management',
-    minRank = 7,  -- Captain+
+    minRank = 4,  -- Chief
     npc = {
         model = 's_m_m_doctor_01',
-        coords = vector4(307.21, -599.72, 43.28, 70.0),
+        coords = vector4(-447.0, -325.0, 34.6, 200.0),
     },
 }
 
@@ -274,11 +274,11 @@ Config.BossMenu = {
 -- Item Armory
 -----------------------------------------------------------
 Config.Armory = {
-    coords = vector3(301.07, -600.83, 43.28),
+    coords = vector3(-444.69, -318.93, 34.61),
     label = 'EMS Item Armory',
     npc = {
-        model = 's_m_m_paramedic_01',
-        coords = vector4(301.07, -600.83, 43.28, 90.0),
+        model = 's_m_m_doctor_01',
+        coords = vector4(-444.69, -318.93, 34.61, 204.71),
     },
     items = {
         { item = 'bandage', label = 'Bandage', amount = 5 },
