@@ -11,7 +11,6 @@ shared_scripts {
     'shared/injuries.lua',
     'shared/items.lua',
     'shared/ranks.lua',
-    'shared/vehicles.lua',
     'shared/hospitals.lua',
     'shared/utils.lua'
 }
@@ -23,7 +22,6 @@ client_scripts {
     'client/treatment.lua',
     'client/hospital.lua',
     'client/dispatch.lua',
-    'client/vehicle.lua',
     'client/storage.lua',
     'client/bossmenu.lua',
     'client/commands.lua',

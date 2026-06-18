@@ -142,6 +142,43 @@ RegisterNetEvent('imrp_ambulancejob:server:buyPharmacy', function(itemName, quan
 end)
 
 -----------------------------------------------------------
+-- Check-In Heal (for normal players)
+-----------------------------------------------------------
+RegisterNetEvent('imrp_ambulancejob:server:checkInHeal', function(hospitalId)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local cost = Config.Billing.treatmentCost
+    local discount = GetInsuranceDiscount(player.PlayerData.citizenid)
+    local finalCost = math.floor(cost * (1 - discount / 100))
+
+    if not player.Functions.RemoveMoney(Config.DefaultCurrency, finalCost, 'hospital-checkin-heal') then
+        TriggerClientEvent('ox_lib:notify', src, { title = 'IMRP EMS', description = 'Insufficient funds', type = 'error' })
+        return
+    end
+
+    -- Heal the player
+    TriggerClientEvent('imrp_ambulancejob:client:healAll', src)
+
+    -- Log billing
+    local playerName = player.PlayerData.charinfo.firstname .. ' ' .. player.PlayerData.charinfo.lastname
+    MySQL.insert('INSERT INTO ems_billing (citizenid, name, amount, reason, paid) VALUES (?, ?, ?, ?, 1)', {
+        player.PlayerData.citizenid,
+        playerName,
+        finalCost,
+        'Hospital Check-In Treatment',
+    })
+
+    local discountText = discount > 0 and string.format(' (%d%% insurance discount)', discount) or ''
+    TriggerClientEvent('ox_lib:notify', src, {
+        title = 'IMRP EMS',
+        description = string.format('Healed! Cost: $%d%s', finalCost, discountText),
+        type = 'success',
+    })
+end)
+
+-----------------------------------------------------------
 -- Bed System
 -----------------------------------------------------------
 local occupiedBeds = {}

@@ -233,7 +233,7 @@ Config.Cloakroom = {
         ems_surgeon = {
             label = 'Surgeon Scrubs',
             gender = 'any',
-            minRank = 3,
+            minRank = 2,
             components = {
                 [3] = { drawable = 0, texture = 0 },
                 [4] = { drawable = 35, texture = 3 },
@@ -245,7 +245,7 @@ Config.Cloakroom = {
         ems_chief = {
             label = 'EMS Chief Uniform',
             gender = 'any',
-            minRank = 8,
+            minRank = 4,
             components = {
                 [3] = { drawable = 0, texture = 0 },
                 [4] = { drawable = 28, texture = 0 },
@@ -263,7 +263,7 @@ Config.Cloakroom = {
 Config.BossMenu = {
     coords = vector3(307.21, -599.72, 43.28),
     label = 'EMS Management',
-    minRank = 7,  -- Captain+
+    minRank = 4,  -- Chief
     npc = {
         model = 's_m_m_doctor_01',
         coords = vector4(307.21, -599.72, 43.28, 70.0),

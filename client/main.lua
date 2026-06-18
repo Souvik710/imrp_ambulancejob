@@ -9,8 +9,14 @@ local playerGrade = 0
 local dutyBlips = {}
 
 -----------------------------------------------------------
--- Initialize
+-- Initialize - Hospital targets run for ALL players
 -----------------------------------------------------------
+CreateThread(function()
+    Wait(2000)
+    SetupHospitalBlips()
+    SetupHospitalTargets()
+end)
+
 AddEventHandler('QBCore:Client:OnPlayerLoaded', function()
     local playerData = exports.qbx_core:GetPlayerData()
     if playerData then
@@ -21,6 +27,9 @@ AddEventHandler('QBCore:Client:OnPlayerLoaded', function()
             SetupEMSJob()
         end
     end
+    -- Hospital targets for all players
+    SetupHospitalBlips()
+    SetupHospitalTargets()
 end)
 
 AddEventHandler('QBCore:Client:OnJobUpdate', function(job)
@@ -48,12 +57,10 @@ RegisterNetEvent('QBCore:Client:SetDuty', function(onDuty)
 end)
 
 -----------------------------------------------------------
--- Setup EMS Job (targets, blips, etc)
+-- Setup EMS Job (EMS-only targets)
 -----------------------------------------------------------
 function SetupEMSJob()
     SetupDutyPoints()
-    SetupHospitalBlips()
-    SetupHospitalTargets()
     SetupCloakroom()
     SetupBossMenuNPC()
     SetupArmory()
@@ -70,7 +77,6 @@ end
 -----------------------------------------------------------
 function SetupDutyPoints()
     for i, duty in ipairs(Config.DutyLocations) do
-        -- Spawn NPC at duty point
         if duty.npc then
             SpawnNPC(duty.npc)
         end
@@ -101,7 +107,7 @@ function ToggleDuty()
 end
 
 -----------------------------------------------------------
--- Hospital Blips
+-- Hospital Blips (visible to all players)
 -----------------------------------------------------------
 function SetupHospitalBlips()
     RemoveEMSBlips()
@@ -120,21 +126,6 @@ function SetupHospitalBlips()
             table.insert(dutyBlips, blip)
         end
     end
-
-    for _, garage in ipairs(EMSVehicles.Garages) do
-        if garage.blip and EMSUtils.IsEMS() then
-            local blip = AddBlipForCoord(garage.coords)
-            SetBlipSprite(blip, garage.blip.sprite)
-            SetBlipDisplay(blip, 4)
-            SetBlipScale(blip, garage.blip.scale)
-            SetBlipColour(blip, garage.blip.color)
-            SetBlipAsShortRange(blip, true)
-            BeginTextCommandSetBlipName('STRING')
-            AddTextComponentSubstringPlayerName(garage.label)
-            EndTextCommandSetBlipName(blip)
-            table.insert(dutyBlips, blip)
-        end
-    end
 end
 
 function RemoveEMSBlips()
@@ -147,10 +138,16 @@ function RemoveEMSBlips()
 end
 
 -----------------------------------------------------------
--- Hospital Targets
+-- Hospital Targets (available to ALL players)
 -----------------------------------------------------------
+local hospitalTargetsSetup = false
+
 function SetupHospitalTargets()
+    if hospitalTargetsSetup then return end
+    hospitalTargetsSetup = true
+
     for hospitalId, hospital in pairs(Hospitals.Locations) do
+        -- Reception NPC + Check-in target
         if hospital.reception and hospital.reception.npc then
             SpawnNPC(hospital.reception.npc)
             exports.ox_target:addSphereZone({
@@ -162,13 +159,14 @@ function SetupHospitalTargets()
                         label = 'Check In',
                         icon = 'fa-solid fa-hospital-user',
                         onSelect = function()
-                            TriggerEvent('imrp_ambulancejob:client:openCheckIn', hospitalId)
+                            OpenCheckIn(hospitalId)
                         end,
                     },
                 },
             })
         end
 
+        -- NPC Doctor target
         if hospital.npc_doctor and Config.NPCDoctor.enabled then
             SpawnNPC({
                 model = hospital.npc_doctor.model,
@@ -191,6 +189,7 @@ function SetupHospitalTargets()
             })
         end
 
+        -- Pharmacy target
         if hospital.pharmacy and hospital.pharmacy.npc then
             SpawnNPC(hospital.pharmacy.npc)
             exports.ox_target:addSphereZone({
@@ -236,6 +235,71 @@ function SpawnNPC(data)
     FreezeEntityPosition(npc, true)
 
     table.insert(spawnedNPCs, npc)
+end
+
+-----------------------------------------------------------
+-- Check In (available to ALL players)
+-----------------------------------------------------------
+function OpenCheckIn(hospitalId)
+    local options = {
+        {
+            title = 'Heal Injuries',
+            description = string.format('Pay %s to heal all injuries', EMSUtils.FormatMoney(Config.Billing.treatmentCost)),
+            icon = 'fa-solid fa-heart-pulse',
+            onSelect = function()
+                lib.progressBar({
+                    duration = 5000,
+                    label = 'Being treated...',
+                    useWhileDead = false,
+                    canCancel = false,
+                    anim = {
+                        dict = 'anim@gangops@morgue@table@',
+                        clip = 'body_search',
+                    },
+                })
+                TriggerServerEvent('imrp_ambulancejob:server:checkInHeal', hospitalId)
+            end,
+        },
+        {
+            title = 'Request EMS',
+            description = 'Request an EMS paramedic',
+            icon = 'fa-solid fa-notes-medical',
+            onSelect = function()
+                TriggerServerEvent('imrp_ambulancejob:server:requestEMS')
+            end,
+        },
+        {
+            title = 'Buy Insurance',
+            description = 'Purchase medical insurance',
+            icon = 'fa-solid fa-shield-halved',
+            onSelect = function()
+                OpenInsuranceMenu(hospitalId)
+            end,
+        },
+        {
+            title = 'Check Insurance',
+            description = 'View your insurance status',
+            icon = 'fa-solid fa-file-medical',
+            onSelect = function()
+                TriggerServerEvent('imrp_ambulancejob:server:checkInsurance')
+            end,
+        },
+        {
+            title = 'Visit Pharmacy',
+            description = 'Buy medicines and supplies',
+            icon = 'fa-solid fa-prescription-bottle-medical',
+            onSelect = function()
+                OpenPharmacy(hospitalId)
+            end,
+        },
+    }
+
+    lib.registerContext({
+        id = 'hospital_checkin',
+        title = 'Hospital Reception',
+        options = options,
+    })
+    lib.showContext('hospital_checkin')
 end
 
 -----------------------------------------------------------
@@ -295,53 +359,6 @@ function OpenPharmacy(hospitalId)
     })
     lib.showContext('ems_pharmacy')
 end
-
------------------------------------------------------------
--- Check In
------------------------------------------------------------
-RegisterNetEvent('imrp_ambulancejob:client:openCheckIn', function(hospitalId)
-    local options = {
-        {
-            title = 'Request Treatment',
-            description = 'Request EMS treatment',
-            icon = 'fa-solid fa-notes-medical',
-            onSelect = function()
-                TriggerServerEvent('imrp_ambulancejob:server:requestEMS')
-            end,
-        },
-        {
-            title = 'Buy Insurance',
-            description = 'Purchase medical insurance',
-            icon = 'fa-solid fa-shield-halved',
-            onSelect = function()
-                OpenInsuranceMenu(hospitalId)
-            end,
-        },
-        {
-            title = 'Check Insurance',
-            description = 'View your insurance status',
-            icon = 'fa-solid fa-file-medical',
-            onSelect = function()
-                TriggerServerEvent('imrp_ambulancejob:server:checkInsurance')
-            end,
-        },
-        {
-            title = 'Visit Pharmacy',
-            description = 'Buy medicines and supplies',
-            icon = 'fa-solid fa-prescription-bottle-medical',
-            onSelect = function()
-                OpenPharmacy(hospitalId)
-            end,
-        },
-    }
-
-    lib.registerContext({
-        id = 'hospital_checkin',
-        title = 'Hospital Reception',
-        options = options,
-    })
-    lib.showContext('hospital_checkin')
-end)
 
 -----------------------------------------------------------
 -- Insurance Menu
@@ -408,12 +425,11 @@ RegisterNetEvent('imrp_ambulancejob:client:showInsurance', function(data)
 end)
 
 -----------------------------------------------------------
--- Cloakroom / Job Clothing
+-- Cloakroom / Job Clothing (EMS only)
 -----------------------------------------------------------
 function SetupCloakroom()
     if not Config.Cloakroom then return end
 
-    -- Spawn NPC
     if Config.Cloakroom.npc then
         SpawnNPC(Config.Cloakroom.npc)
     end
@@ -445,7 +461,6 @@ function OpenCloakroom()
     local grade = EMSUtils.GetRank()
     local options = {}
 
-    -- EMS outfits
     for id, outfit in pairs(Config.Cloakroom.outfits) do
         local genderMatch = outfit.gender == 'any' or outfit.gender == gender
         local rankMatch = not outfit.minRank or grade >= outfit.minRank
@@ -465,7 +480,6 @@ function OpenCloakroom()
         end
     end
 
-    -- Civilian clothes option
     table.insert(options, {
         title = 'Civilian Clothes',
         description = 'Change back to civilian outfit',
@@ -488,7 +502,6 @@ local savedOutfit = nil
 function ApplyOutfit(outfit)
     local ped = PlayerPedId()
 
-    -- Save current outfit before changing
     if not savedOutfit then
         savedOutfit = {}
         for compId = 0, 11 do
@@ -499,7 +512,6 @@ function ApplyOutfit(outfit)
         end
     end
 
-    -- Apply EMS outfit
     if outfit.components then
         for componentId, data in pairs(outfit.components) do
             SetPedComponentVariation(ped, componentId, data.drawable, data.texture, 0)
@@ -534,12 +546,11 @@ function SetupBossMenuNPC()
 end
 
 -----------------------------------------------------------
--- Item Armory
+-- Item Armory (EMS only)
 -----------------------------------------------------------
 function SetupArmory()
     if not Config.Armory then return end
 
-    -- Spawn NPC
     if Config.Armory.npc then
         SpawnNPC(Config.Armory.npc)
     end

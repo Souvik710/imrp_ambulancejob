@@ -40,20 +40,6 @@ RegisterCommand('ems', function()
 
     if EMSUtils.IsOnDuty() then
         table.insert(options, {
-            title = 'EMS Garage',
-            description = 'Spawn EMS vehicles',
-            icon = 'fa-solid fa-truck-medical',
-            onSelect = function()
-                local closestGarage = GetClosestGarage()
-                if closestGarage then
-                    OpenGarageMenu(closestGarage)
-                else
-                    EMSUtils.Notify('No garage nearby', 'error')
-                end
-            end,
-        })
-
-        table.insert(options, {
             title = 'Radio',
             description = 'Join EMS radio channel',
             icon = 'fa-solid fa-walkie-talkie',
@@ -247,25 +233,6 @@ end
 function JoinEMSRadio()
     exports['pma-voice']:setRadioChannel(Config.RadioChannel)
     EMSUtils.Notify('Joined EMS Radio Channel ' .. Config.RadioChannel, 'success')
-end
-
------------------------------------------------------------
--- Get Closest Garage
------------------------------------------------------------
-function GetClosestGarage()
-    local coords = GetEntityCoords(PlayerPedId())
-    local closest = nil
-    local closestDist = 50.0
-
-    for i, garage in ipairs(EMSVehicles.Garages) do
-        local dist = #(coords - garage.coords)
-        if dist < closestDist then
-            closestDist = dist
-            closest = i
-        end
-    end
-
-    return closest
 end
 
 -----------------------------------------------------------
